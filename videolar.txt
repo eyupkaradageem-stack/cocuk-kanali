@@ -1,0 +1,18 @@
+// ÇOCUK KANALI VİDEO LİSTESİ
+// Bu dosyayı telefondan GitHub'da düzenleyin (kalem simgesi → değiştir → "Commit changes").
+// Kayıttan birkaç dakika sonra projektördeki uygulama yeni listeyi kendisi çeker.
+//
+// Kurallar:
+//   # ile başlayan satır yeni bir raf açar (ör. "# Şarkılar").
+//   Her satıra bir YouTube linki yazın. Linkin yanına isterseniz bir boşluk bırakıp başlık yazabilirsiniz.
+//   Başlık yazmazsanız video adı YouTube'dan alınır.
+//   // ile başlayan satırlar not satırıdır, uygulama bunları okumaz.
+//
+// Aşağıdaki örnek linkleri silip kendi seçtiğiniz videoları ekleyin.
+
+# Şarkılar
+https://www.youtube.com/watch?v=XXXXXXXXXXX  Örnek şarkı
+https://youtu.be/YYYYYYYYYYY
+
+# Çizgi Filmler
+https://www.youtube.com/watch?v=ZZZZZZZZZZZ  Örnek çizgi film
