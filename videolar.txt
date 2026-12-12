@@ -10,9 +10,10 @@
 //
 // Aşağıdaki örnek linkleri silip kendi seçtiğiniz videoları ekleyin.
 
-# Şarkılar
-https://www.youtube.com/watch?v=XXXXXXXXXXX  Örnek şarkı
-https://youtu.be/YYYYYYYYYYY
-
-# Çizgi Filmler
-https://www.youtube.com/watch?v=ZZZZZZZZZZZ  Örnek çizgi film
+# Videolar
+https://www.youtube.com/watch?v=XqZsoesa55w
+https://www.youtube.com/watch?v=aii68nWkYY4
+https://www.youtube.com/watch?v=W2E7PPYrRSY
+https://www.youtube.com/watch?v=y5DISEaal8Y
+https://www.youtube.com/watch?v=3UY5plVfCPU
+https://www.youtube.com/watch?v=pkhkX90-Z0A
