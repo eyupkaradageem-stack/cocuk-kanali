@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Oynatıcı</title>
+  <link rel="preconnect" href="https://www.youtube-nocookie.com">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://i.ytimg.com">
   <style>
     html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
     #oynatici { width: 100%; height: 100%; }
@@ -14,47 +17,67 @@
   <!--
     Çocuk Kanalı uygulamasının YouTube oynatıcısı.
     YouTube, gömülü videolarda bir web sitesi adresi bekliyor; uygulama cihazda dosya olarak
-    çalıştığı için oynatıcı bu GitHub Pages sayfasında duruyor. Uygulama bu sayfayı açar ve
-    kumanda komutlarını (oynat, duraklat, ileri/geri) mesajla gönderir.
+    çalıştığı için oynatıcı bu GitHub Pages sayfasında duruyor.
+    Uygulama bu sayfayı açılışta bir kez yükler, oynatıcıyı hazır bekletir ve videoları
+    mesajla değiştirir (komutlar: yukle, oynat, duraklat, atla, durdur).
+    ?v=VIDEOID ile açılırsa eski davranış: o videoyu hemen oynatır.
   -->
   <div id="oynatici"><p id="not">Bu sayfa Çocuk Kanalı uygulaması içinden açılır.</p></div>
   <script>
     (function () {
       var ara = new URLSearchParams(location.search);
-      var id = ara.get('v');
+      var ilkId = ara.get('v');
       var oynatici = null;
+      var hazir = false;
+      var bekleyen = null;   // oynatıcı hazır olmadan gelen video
+      var simdiki = null;    // şu an yüklü video
       var sonBaslik = '';
+      var IDKALIP = /^[A-Za-z0-9_-]{11}$/;
 
       function gonder(m) {
         m.kaynak = 'oynatici';
+        if (simdiki) { m.id = simdiki; }
         if (window.parent !== window) { window.parent.postMessage(m, '*'); }
       }
       function baslikAl() {
         try { var d = oynatici.getVideoData(); return (d && d.title) || ''; } catch (e) { return ''; }
       }
-
-      if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) { return; }
+      function yukle(id) {
+        if (!IDKALIP.test(id || '')) { return; }
+        if (!hazir) { bekleyen = id; return; }
+        simdiki = id;
+        sonBaslik = '';
+        oynatici.loadVideoById(id);
+      }
 
       window.onYouTubeIframeAPIReady = function () {
         oynatici = new YT.Player('oynatici', {
-          videoId: id,
           host: 'https://www.youtube-nocookie.com',
           playerVars: {
             autoplay: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3,
             playsinline: 1, modestbranding: 1, cc_load_policy: 0, origin: location.origin
           },
           events: {
-            onReady: function (e) {
-              e.target.playVideo();
-              gonder({ olay: 'hazir', sure: e.target.getDuration(), baslik: baslikAl() });
+            onReady: function () {
+              hazir = true;
+              gonder({ olay: 'oynaticiHazir' });
+              if (bekleyen) { var b = bekleyen; bekleyen = null; yukle(b); }
             },
-            onStateChange: function (e) { gonder({ olay: 'durum', durum: e.data }); },
-            onError: function (e) { gonder({ olay: 'hata', kod: e.data }); }
+            onStateChange: function (e) {
+              if (!simdiki) { return; }
+              var m = { olay: 'durum', durum: e.data };
+              if (e.data === 1) { m.sure = oynatici.getDuration(); var b = baslikAl(); if (b) { m.baslik = b; } }
+              gonder(m);
+            },
+            onError: function (e) { if (simdiki) { gonder({ olay: 'hata', kod: e.data }); } }
           }
         });
+        // Yalnızca oynarken / dururken zaman bildir (boşta mesaj trafiği olmasın).
         setInterval(function () {
-          if (!oynatici || !oynatici.getCurrentTime) { return; }
-          var m = { olay: 'zaman', an: oynatici.getCurrentTime(), sure: oynatici.getDuration(), durum: oynatici.getPlayerState() };
+          if (!oynatici || !oynatici.getPlayerState || !simdiki) { return; }
+          var durum = oynatici.getPlayerState();
+          if (durum !== 1 && durum !== 2 && durum !== 3) { return; }
+          var m = { olay: 'zaman', an: oynatici.getCurrentTime(), sure: oynatici.getDuration(), durum: durum };
           var b = baslikAl();
           if (b && b !== sonBaslik) { sonBaslik = b; m.baslik = b; }
           gonder(m);
@@ -63,9 +86,12 @@
 
       window.addEventListener('message', function (e) {
         var d = e.data || {};
-        if (d.kaynak !== 'cocuk-kanali' || !oynatici || !oynatici.playVideo) { return; }
+        if (d.kaynak !== 'cocuk-kanali') { return; }
+        if (d.komut === 'yukle') { yukle(d.id); return; }
+        if (!oynatici || !oynatici.playVideo) { return; }
         if (d.komut === 'oynat') { oynatici.playVideo(); }
         else if (d.komut === 'duraklat') { oynatici.pauseVideo(); }
+        else if (d.komut === 'durdur') { simdiki = null; oynatici.stopVideo(); }
         else if (d.komut === 'atla') {
           var hedef = Math.max(0, oynatici.getCurrentTime() + (+d.sn || 0));
           var sure = oynatici.getDuration();
@@ -73,6 +99,9 @@
           oynatici.seekTo(hedef, true);
         }
       });
+
+      if (ilkId) { yukle(ilkId); }
+      gonder({ olay: 'sayfaHazir' });
 
       var s = document.createElement('script');
       s.src = 'https://www.youtube.com/iframe_api';
