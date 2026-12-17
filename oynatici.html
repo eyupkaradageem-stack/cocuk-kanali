@@ -92,6 +92,12 @@
         if (d.komut === 'oynat') { oynatici.playVideo(); }
         else if (d.komut === 'duraklat') { oynatici.pauseVideo(); }
         else if (d.komut === 'durdur') { simdiki = null; oynatici.stopVideo(); }
+        else if (d.komut === 'youtubeOdak') {
+          // Kumanda tuşlarını YouTube'un kendi oynatıcısına ver: YouTube "Reklamı atla"
+          // düğmesini gösterdiğinde kumandayla basılabilsin. Uygulama odağı birkaç saniye
+          // sonra geri alır.
+          try { var f = oynatici.getIframe(); f.setAttribute('tabindex', '0'); f.focus(); f.contentWindow.focus(); } catch (h) { /* yok say */ }
+        }
         else if (d.komut === 'atla') {
           var hedef = Math.max(0, oynatici.getCurrentTime() + (+d.sn || 0));
           var sure = oynatici.getDuration();
